@@ -117,6 +117,51 @@ if (parcelError) {
     setUpdatingId(null);
   }
 
+async function updateParcelStatus(trackingNumber: string, newStatus: string) {
+  setUpdatingId(trackingNumber);
+  setMessage("");
+
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+
+    if (!session?.access_token) {
+      throw new Error("Please login again.");
+    }
+
+    const response = await fetch("/api/parcels/update", {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({
+        tracking_number: trackingNumber,
+        status: newStatus,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Status update failed.");
+    }
+
+    setParcels(old =>
+      old.map(p =>
+        p.tracking_number === trackingNumber
+          ? { ...p, status: result.parcel.status, delivered_at: result.parcel.delivered_at }
+          : p
+      )
+    );
+
+    setMessage("Parcel status updated successfully!");
+  } catch (error: any) {
+    setMessage(error.message);
+  }
+
+  setUpdatingId(null);
+}
+  
   async function createParcel(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSavingParcel(true);
