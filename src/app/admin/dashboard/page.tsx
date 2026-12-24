@@ -31,6 +31,7 @@ export default function AdminDashboard() {
 
   const [email, setEmail] = useState("");
   const [bookings, setBookings] = useState<any[]>([]);
+  const [parcels, setParcels] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
