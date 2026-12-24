@@ -73,7 +73,16 @@ export default function AdminDashboard() {
       } else {
         setBookings(data || []);
       }
+const { data: parcelData, error: parcelError } = await supabase
+  .from("parcels")
+  .select("*")
+  .order("created_at", { ascending: false });
 
+if (parcelError) {
+  setError(parcelError.message);
+} else {
+  setParcels(parcelData || []);
+}
       setLoading(false);
     }
 
