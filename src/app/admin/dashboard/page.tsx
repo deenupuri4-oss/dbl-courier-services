@@ -353,6 +353,54 @@ async function updateParcelStatus(trackingNumber: string, newStatus: string) {
 
       <hr />
 
+<hr />
+
+<h2>Parcel Management</h2>
+
+<h3>Total Parcels: {parcels.length}</h3>
+
+{parcels.length === 0 ? (
+  <p>No parcels found.</p>
+) : (
+  parcels.map(parcel => (
+    <div
+      key={parcel.id}
+      style={{
+        border: "1px solid #ccc",
+        borderRadius: 10,
+        padding: 15,
+        marginBottom: 15,
+      }}
+    >
+      <h3>{parcel.customer_name}</h3>
+      <p>Tracking: {parcel.tracking_number}</p>
+      <p>Phone: {parcel.phone}</p>
+      <p>Pickup: {parcel.pickup_address}</p>
+      <p>Delivery: {parcel.delivery_address}</p>
+      <p>Parcel: {parcel.parcel_description}</p>
+      <p>Charge: ₹{parcel.delivery_charge}</p>
+      <p>Status: {parcel.status}</p>
+
+      <label>Change Parcel Status: </label>
+
+      <select
+        value={parcel.status}
+        disabled={updatingId === parcel.tracking_number}
+        onChange={e =>
+          updateParcelStatus(parcel.tracking_number, e.target.value)
+        }
+        style={{ padding: 10, marginTop: 8 }}
+      >
+        {parcelStatuses.map(status => (
+          <option key={status} value={status}>
+            {status.replaceAll("_", " ")}
+          </option>
+        ))}
+      </select>
+    </div>
+  ))
+)}
+      
       <h2>Booking Management</h2>
 
       {loading && <p>Loading bookings...</p>}
