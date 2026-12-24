@@ -18,18 +18,37 @@ const statuses = [
   "cancelled",
 ];
 
-function statusLabel(status: string) {
-  return status.replace("_", " ").replace(/\b\w/g, c => c.toUpperCase());
-}
+const parcelStatuses = [
+  "booked",
+  "picked_up",
+  "in_transit",
+  "out_for_delivery",
+  "delivered",
+];
 
 export default function AdminDashboard() {
   const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [bookings, setBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
+
+  const [parcel, setParcel] = useState({
+    customer_name: "",
+    phone: "",
+    pickup_address: "",
+    delivery_address: "",
+    parcel_description: "",
+    weight_kg: "",
+    delivery_charge: "",
+  });
+
+  const [savingParcel, setSavingParcel] = useState(false);
+  const [parcelMessage, setParcelMessage] = useState("");
+  const [receipt, setReceipt] = useState<any>(null);
 
   useEffect(() => {
     async function loadDashboard() {
@@ -88,12 +107,194 @@ export default function AdminDashboard() {
     setUpdatingId(null);
   }
 
+  async function createParcel(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSavingParcel(true);
+    setParcelMessage("");
+    setReceipt(null);
+
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+
+      if (!session?.access_token) {
+        throw new Error("Please login again.");
+      }
+
+      const response = await fetch("/api/parcels", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify(parcel),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Parcel booking failed.");
+      }
+
+      setReceipt(result.parcel);
+      setParcelMessage("Parcel booked successfully!");
+
+      setParcel({
+        customer_name: "",
+        phone: "",
+        pickup_address: "",
+        delivery_address: "",
+        parcel_description: "",
+        weight_kg: "",
+        delivery_charge: "",
+      });
+    } catch (err) {
+      setParcelMessage(
+        err instanceof Error ? err.message : "Something went wrong."
+      );
+    }
+
+    setSavingParcel(false);
+  }
+
   return (
     <main style={{ padding: 20, maxWidth: 1000, margin: "auto" }}>
       <h1>DBL Courier Services</h1>
       <h2>Admin Dashboard</h2>
       <p>Logged in: {email}</p>
       <button onClick={logout}>Logout</button>
+
+      <hr />
+
+      <h2>Create New Parcel</h2>
+
+      <form onSubmit={createParcel}>
+        <p>Customer Name</p>
+        <input
+          required
+          name="customer_name"
+          value={parcel.customer_name}
+          onChange={e => setParcel({ ...parcel, customer_name: e.target.value })}
+          placeholder="Customer name"
+          style={{ width: "100%", padding: 12 }}
+        />
+
+        <p>Mobile Number</p>
+        <input
+          required
+          name="phone"
+          type="tel"
+          maxLength={10}
+          pattern="[0-9]{10}"
+          value={parcel.phone}
+          onChange={e => setParcel({ ...parcel, phone: e.target.value })}
+          placeholder="10 digit mobile number"
+          style={{ width: "100%", padding: 12 }}
+        />
+
+        <p>Pickup Address</p>
+        <input
+          required
+          name="pickup_address"
+          value={parcel.pickup_address}
+          onChange={e => setParcel({ ...parcel, pickup_address: e.target.value })}
+          placeholder="Example: Churu"
+          style={{ width: "100%", padding: 12 }}
+        />
+
+        <p>Delivery Address</p>
+        <input
+          required
+          name="delivery_address"
+          value={parcel.delivery_address}
+          onChange={e => setParcel({ ...parcel, delivery_address: e.target.value })}
+          placeholder="Example: Sardarshahar"
+          style={{ width: "100%", padding: 12 }}
+        />
+
+        <p>Parcel Description</p>
+        <textarea
+          required
+          name="parcel_description"
+          value={parcel.parcel_description}
+          onChange={e => setParcel({ ...parcel, parcel_description: e.target.value })}
+          placeholder="What is inside the parcel?"
+          style={{ width: "100%", padding: 12, minHeight: 80 }}
+        />
+
+        <p>Weight (KG) - Optional</p>
+        <input
+          name="weight_kg"
+          type="number"
+          min="0.01"
+          step="0.01"
+          value={parcel.weight_kg}
+          onChange={e => setParcel({ ...parcel, weight_kg: e.target.value })}
+          placeholder="Example: 5"
+          style={{ width: "100%", padding: 12 }}
+        />
+
+        <p>Delivery Charge (₹)</p>
+        <input
+          required
+          name="delivery_charge"
+          type="number"
+          min="0"
+          step="0.01"
+          value={parcel.delivery_charge}
+          onChange={e => setParcel({ ...parcel, delivery_charge: e.target.value })}
+          placeholder="Example: 250"
+          style={{ width: "100%", padding: 12 }}
+        />
+
+        <br /><br />
+
+        <button
+          type="submit"
+          disabled={savingParcel}
+          style={{
+            padding: 14,
+            width: "100%",
+            background: "#15803d",
+            color: "white",
+            border: 0,
+            borderRadius: 8
+          }}
+        >
+          {savingParcel ? "Creating Parcel..." : "Create Parcel Booking"}
+        </button>
+      </form>
+
+      {parcelMessage && <p>{parcelMessage}</p>}
+
+      {receipt && (
+        <div style={{
+          border: "2px solid #15803d",
+          borderRadius: 10,
+          padding: 15,
+          marginTop: 20
+        }}>
+          <h2>DBL Courier - Parcel Receipt</h2>
+          <h3>Tracking Number: {receipt.tracking_number}</h3>
+          <p>Customer: {receipt.customer_name}</p>
+          <p>Phone: {receipt.phone}</p>
+          <p>Pickup: {receipt.pickup_address}</p>
+          <p>Delivery: {receipt.delivery_address}</p>
+          <p>Parcel: {receipt.parcel_description}</p>
+          <p>Weight: {receipt.weight_kg ?? "Not entered"} KG</p>
+          <p>Delivery Charge: ₹{receipt.delivery_charge}</p>
+          <p>Payment Status: Unpaid</p>
+          <p>Booking Status: Booked</p>
+          <p>Tracking Link: https://dbl-courier-servicess.vercel.app/track</p>
+
+          <button
+            type="button"
+            onClick={() => window.print()}
+            style={{ padding: 12, marginTop: 10 }}
+          >
+            Print Receipt
+          </button>
+        </div>
+      )}
 
       <hr />
 
@@ -126,10 +327,7 @@ export default function AdminDashboard() {
                 <p>Pickup: {booking.pickup_address || "-"}</p>
                 <p>Delivery: {booking.delivery_address || "-"}</p>
                 <p>Vehicle: {booking.vehicle_type || "-"}</p>
-
-                <p>
-                  Current Status: <strong>{statusLabel(booking.status || "pending")}</strong>
-                </p>
+                <p>Status: {booking.status || "Pending"}</p>
 
                 <label>Change Booking Status: </label>
                 <select
@@ -140,12 +338,10 @@ export default function AdminDashboard() {
                 >
                   {statuses.map(status => (
                     <option key={status} value={status}>
-                      {statusLabel(status)}
+                      {status.replace("_", " ")}
                     </option>
                   ))}
                 </select>
-
-                {updatingId === booking.id && <p>Updating...</p>}
               </div>
             ))
           )}
