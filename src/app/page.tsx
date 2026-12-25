@@ -11,23 +11,26 @@ export default function Home() {
 
   async function book(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
     const formElement = e.currentTarget;
     setMessage("Submitting booking...");
 
     try {
-      const form = new FormData(e.currentTarget);
+      const form = new FormData(formElement);
       const payload = Object.fromEntries(form.entries());
 
       const res = await fetch("/api/bookings", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(payload),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
-        setMessage(data.error || "Booking failed");
+        setMessage(data.error || "Booking failed.");
         return;
       }
 
@@ -35,10 +38,10 @@ export default function Home() {
         `Booking request received! Reference: ${data.booking.reference}. Our team will confirm the fare.`
       );
 
-      e.currentTarget.reset();
       formElement.reset();
-    } catch {
-      setMessage("Network error. Please try again.");
+
+    } catch (error) {
+      setMessage("Booking Error: " + String(error));
     }
   }
 
@@ -65,11 +68,15 @@ export default function Home() {
           `Tracking: ${data.parcel.tracking_number}
 Status: ${data.parcel.status.replaceAll("_", " ")}
 Pickup: ${data.parcel.pickup_address}
-Delivery: ${data.parcel.delivery_address}`
+Delivery: ${data.parcel.delivery_address}
+Parcel: ${data.parcel.parcel_description}
+Delivery Charge: ₹${data.parcel.delivery_charge}`
         );
       }
-   } catch (error) { 
-      setMessage("Error: " + String(error));
+
+    } catch (error) {
+      setTrackResult("Tracking Error: " + String(error));
+
     } finally {
       setLoading(false);
     }
@@ -95,6 +102,7 @@ Delivery: ${data.parcel.delivery_address}`
 
   return (
     <main className="wrap">
+
       <header className="hero">
         <div className="brand">
           DBL <span className="red">COURIER SERVICES</span>
@@ -246,6 +254,7 @@ Delivery: ${data.parcel.delivery_address}`
           confirmed by DBL operations.
         </p>
       </footer>
+
     </main>
   );
 }
