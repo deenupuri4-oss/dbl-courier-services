@@ -28,7 +28,42 @@ export default function Home() {
       <p>आपका सामान, हमारी जिम्मेदारी!</p>
       <a className="btn" href="https://wa.me/919636743731">WhatsApp: 9636743731</a>
     </header>
-    <section className="grid">
+    
+<section className="grid">
+  {[
+    {
+      name: "Bolero Pickup",
+      image: "https://img.autocarpro.in/autocarpro/dbfdcfb2-1e8b-4c42-a9e9-649b0854c038.jpg?c=1&h=490&q=75&w=750"
+    },
+    {
+      name: "Tata Ace",
+      image: "https://www.cmv360.com/_next/image?q=75&url=https%3A%2F%2Fcmv360.s3.ap-southeast-1.amazonaws.com%2Ftata_ace_gold_g_white_side_797ed72d8e.jpg&w=3840"
+    },
+    {
+      name: "6 Wheeler Truck",
+      image: "https://trucks.tatamotors.com/assets/trucks/files/trucks/2024-02/5_1612g-LPT.jpg"
+    }
+  ].map(v => (
+    <article className="card" key={v.name}>
+      <img
+        src={v.image}
+        alt={v.name}
+        style={{
+          width: "100%",
+          height: "180px",
+          objectFit: "contain",
+          borderRadius: "10px",
+          background: "#fff"
+        }}
+      />
+      <h3>{v.name}</h3>
+      <p className="muted">
+        Booking subject to vehicle availability and admin confirmation.
+      </p>
+    </article>
+  ))}
+</section>
+
       {["Bolero Pickup","Tata Ace","6 Wheeler Truck"].map(v=><article className="card" key={v}><h3>🚚 {v}</h3><p className="muted">Booking subject to vehicle availability and admin confirmation.</p></article>)}
     </section>
     <section className="card">
