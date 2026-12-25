@@ -68,8 +68,8 @@ Pickup: ${data.parcel.pickup_address}
 Delivery: ${data.parcel.delivery_address}`
         );
       }
-    } catch {
-      setTrackResult("Network error. Please try again.");
+   } catch (error) { 
+      setMessage("Error: " + String(error));
     } finally {
       setLoading(false);
     }
