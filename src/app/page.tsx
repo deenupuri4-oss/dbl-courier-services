@@ -29,6 +29,7 @@ export default function Home() {
       <a className="btn" href="https://wa.me/919636743731">WhatsApp: 9636743731</a>
     </header>
     
+
 <section className="grid">
   {[
     {
@@ -64,22 +65,6 @@ export default function Home() {
   ))}
 </section>
 
-      {["Bolero Pickup","Tata Ace","6 Wheeler Truck"].map(v=><article className="card" key={v}><h3>🚚 {v}</h3><p className="muted">Booking subject to vehicle availability and admin confirmation.</p></article>)}
-    </section>
-    <section className="card">
-      <h2>Book a Transport / गाड़ी बुक करें</h2>
-      <form onSubmit={book}>
-        <label>Name / नाम<input className="field" name="customer_name" required maxLength={100}/></label>
-        <label>Mobile / मोबाइल<input className="field" name="phone" required pattern="[0-9]{10}" inputMode="numeric"/></label>
-        <label>Pickup address<input className="field" name="pickup_address" required maxLength={500}/></label>
-        <label>Delivery address<input className="field" name="delivery_address" required maxLength={500}/></label>
-        <label>Vehicle<select className="field" name="vehicle_type"><option>Bolero Pickup</option><option>Tata Ace</option><option>6 Wheeler Truck</option></select></label>
-        <label>Goods details<input className="field" name="goods_description" required maxLength={500}/></label>
-        <label>Pickup date<input className="field" name="pickup_date" type="date" required/></label>
-        <label>Fare preference<select className="field" name="fare_type"><option value="per_km">Per KM – quote required</option><option value="fixed">Fixed fare – quote required</option></select></label>
-        <button className="btn">Submit Booking Request</button>
-      </form><p aria-live="polite">{message}</p>
-    </section>
     <section className="card">
       <h2>Track Shipment / पार्सल ट्रैक करें</h2>
       <input className="field" value={tracking} onChange={e=>setTracking(e.target.value)} placeholder="Enter DBL tracking ID"/>
