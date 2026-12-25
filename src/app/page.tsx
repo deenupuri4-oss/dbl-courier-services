@@ -11,6 +11,7 @@ export default function Home() {
 
   async function book(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const formElement = e.currentTarget;
     setMessage("Submitting booking...");
 
     try {
@@ -35,6 +36,7 @@ export default function Home() {
       );
 
       e.currentTarget.reset();
+      formElement.reset();
     } catch {
       setMessage("Network error. Please try again.");
     }
